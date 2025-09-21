@@ -1,0 +1,6 @@
+@server_HostAddress = http://localhost:5273
+## see API at localhost:7083/api/todos
+GET {{server_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

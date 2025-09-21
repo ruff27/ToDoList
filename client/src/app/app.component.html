@@ -1,0 +1,76 @@
+<app-toasts aria-live="polite" aria-atomic="true"></app-toasts>
+
+<h1 class="app-title">My Tasks</h1>
+
+<div class="todo-container">
+  <form (ngSubmit)="add()" class="new-task" aria-label="Add a task">
+    <input [(ngModel)]="newTitle" (input)="onTitleInput()" name="title" placeholder="What needs to be done?" aria-label="Task title"
+      [attr.aria-invalid]="validationError() ? 'true' : 'false'" [class.input-invalid]="!!validationError()" />
+    <button type="submit" class="btn btn-primary">Add Task</button>
+  </form>
+
+  <div *ngIf="validationError()" class="field-error">
+    {{ validationError() }}
+  </div>
+
+
+  <div class="toolbar">
+    <div class="filters" role="tablist" aria-label="Filter tasks">
+      <button class="pill" [class.pill-active]="filter()==='all'" (click)="filter.set('all')">All</button>
+      <button class="pill" [class.pill-active]="filter()==='active'" (click)="filter.set('active')">Active</button>
+      <button class="pill" [class.pill-active]="filter()==='completed'"
+        (click)="filter.set('completed')">Completed</button>
+    </div>
+    <div class="count" aria-live="polite">Tasks left: {{ remaining() }}</div>
+  </div>
+
+  <div *ngIf="todos().length > 0 && remaining() === 0" class="banner banner-success">
+    ✅ All tasks completed! Great work.
+  </div>
+
+  <div *ngIf="filtered().length === 0 && !loading()" class="empty">
+    <div class="empty-icon">🎉</div>
+    <p>No tasks here. Add your first one above!</p>
+  </div>
+
+  <div *ngIf="loading()" class="empty">
+    <p>Loading tasks...</p>
+  </div>
+
+  <ul *ngIf="filtered().length > 0 && !loading()" class="list">
+    <li *ngFor="let t of filtered()" class="row" [class.done]="t.done">
+      <div class="left">
+        <input type="checkbox" [checked]="t.done" (change)="toggle(t)" [attr.aria-label]="'Toggle ' + t.title" />
+
+        <span *ngIf="editingId()!==t.id" class="title">{{ t.title }}</span>
+
+        <ng-container *ngIf="editingId()===t.id">
+          <input [(ngModel)]="draftTitle" name="edit-{{t.id}}" (keyup.enter)="saveEdit(t)" (keyup.escape)="cancelEdit()"
+            [attr.aria-invalid]="editValidationError() ? 'true' : 'false'"
+            [class.input-invalid]="!!editValidationError()" />
+          <div *ngIf="editValidationError()" class="field-error">
+            {{ editValidationError() }}
+          </div>
+        </ng-container>
+
+      </div>
+
+      <div class="actions">
+        <ng-container *ngIf="editingId()!==t.id; else editBtns">
+          <button type="button" class="btn btn-outline" (click)="startEdit(t)">
+            <span>Edit</span>
+          </button>
+        </ng-container>
+
+        <ng-template #editBtns>
+          <button type="button" class="btn btn-primary" (click)="saveEdit(t)">Save</button>
+          <button type="button" class="btn btn-outline" (click)="cancelEdit()">Cancel</button>
+        </ng-template>
+
+        <button type="button" class="btn btn-danger" (click)="remove(t.id)" aria-label="Delete task">
+          <span>Delete</span>
+        </button>
+      </div>
+    </li>
+  </ul>
+</div>
